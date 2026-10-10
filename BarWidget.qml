@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 BarWidget {
@@ -84,7 +85,7 @@ BarWidget {
     width: Style.space(5)
     height: Style.space(5)
     radius: Math.round(height / 2)
-    color: Color.urgent
+    color: Commons.Color.urgent
     z: 10
   }
 }

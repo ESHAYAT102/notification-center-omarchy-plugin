@@ -8,6 +8,7 @@
 
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 Button {
@@ -43,8 +44,8 @@ Button {
 
   bordered: true
   hasCursor: hot                      // paints the theme's hover state
-  foreground: Color.notifications.text
-  accent: Color.notifications.border
+  foreground: Commons.Color.notifications.text
+  accent: Commons.Color.notifications.border
   fontFamily: Style.font.family
   fontSize: Style.font.caption
   verticalPadding: Math.max(2, Style.spacing.controlPaddingY - 2)

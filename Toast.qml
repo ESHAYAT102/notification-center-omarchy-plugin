@@ -8,6 +8,7 @@ import QtQuick
 import QtQuick.Effects
 import Quickshell
 import qs.Commons
+import qs.Commons as Commons
 
 import qs.Ui
 
@@ -304,7 +305,7 @@ Item {
     // Solid. Translucency over blur looked good for one card and turned a
     // stack into something you could not read: the card behind showed through
     // the one in front of it, and every deck became a smear.
-    color: Color.notifications.background
+    color: Commons.Color.notifications.background
     border.width: card.place.front && !card.expanded ? 2 : 1
     // Only the card you are dealing with is outlined: the front one when the
     // deck is shut, the one under the pointer when it is open. On the rest a
@@ -313,10 +314,10 @@ Item {
     readonly property bool outlined: card.critical
                                      || (card.expanded ? card.hovered : card.place.front)
     border.color: card.critical
-                  ? Qt.rgba(Color.notifications.countdown.r, Color.notifications.countdown.g,
-                            Color.notifications.countdown.b, 0.85)
-                  : Qt.rgba(Color.notifications.border.r, Color.notifications.border.g,
-                            Color.notifications.border.b, outlined ? 0.38 : 0.10)
+                  ? Qt.rgba(Commons.Color.notifications.countdown.r, Commons.Color.notifications.countdown.g,
+                            Commons.Color.notifications.countdown.b, 0.85)
+                  : Qt.rgba(Commons.Color.notifications.border.r, Commons.Color.notifications.border.g,
+                            Commons.Color.notifications.border.b, outlined ? 0.38 : 0.10)
     Behavior on border.color { ColorAnimation { duration: card.fade } }
 
     layer.enabled: true
@@ -401,13 +402,13 @@ Item {
           anchors.fill: parent
           radius: Style.space(4)
           visible: picture.status !== Image.Ready
-          color: Qt.rgba(Color.notifications.text.r, Color.notifications.text.g,
-                         Color.notifications.text.b, 0.10)
+          color: Qt.rgba(Commons.Color.notifications.text.r, Commons.Color.notifications.text.g,
+                         Commons.Color.notifications.text.b, 0.10)
 
           Text {
             anchors.centerIn: parent
             text: String(card.row.source || card.row.app || "?").substring(0, 1).toUpperCase()
-            color: Color.notifications.text
+            color: Commons.Color.notifications.text
             opacity: 0.55
             font.family: Style.font.family
             font.pixelSize: Style.font.body
@@ -420,7 +421,7 @@ Item {
         Rectangle {
           anchors.fill: parent
           visible: thumb.mono && picture.status === Image.Ready
-          color: Color.notifications.text
+          color: Commons.Color.notifications.text
           opacity: 0.85
           layer.enabled: visible
           layer.effect: MultiEffect { maskEnabled: true; maskSource: picture }
@@ -472,7 +473,7 @@ Item {
                    - (titleMarks.visible ? titleMarks.width + Style.space(7) : 0)
                    - Style.space(8)
             text: String(card.row.summary || "")
-            color: Color.notifications.text
+            color: Commons.Color.notifications.text
             font.family: Style.font.family
             font.pixelSize: Style.font.body
             font.weight: Font.DemiBold
@@ -498,7 +499,7 @@ Item {
               Text {
                 required property var modelData
                 text: modelData
-                color: Color.notifications.text
+                color: Commons.Color.notifications.text
                 opacity: 0.9
                 font.family: Style.font.family
                 font.pixelSize: Style.font.body
@@ -517,14 +518,14 @@ Item {
             width: badgeText.implicitWidth + Style.space(9)
             height: badgeText.implicitHeight + Style.space(3)
             radius: height / 2
-            color: Qt.rgba(Color.notifications.text.r, Color.notifications.text.g,
-                           Color.notifications.text.b, 0.16)
+            color: Qt.rgba(Commons.Color.notifications.text.r, Commons.Color.notifications.text.g,
+                           Commons.Color.notifications.text.b, 0.16)
 
             Text {
               id: badgeText
               anchors.centerIn: parent
               text: String(card.stands)
-              color: Color.notifications.text
+              color: Commons.Color.notifications.text
               opacity: 0.85
               font.family: Style.font.family
               font.pixelSize: Style.font.caption
@@ -560,7 +561,7 @@ Item {
                 id: stamp
                 anchors.centerIn: parent
                 text: card.ago()
-                color: Color.notifications.text
+                color: Commons.Color.notifications.text
                 opacity: card.hovered ? 0 : 0.6
                 visible: opacity > 0.01
                 font.family: Style.font.family
@@ -574,8 +575,8 @@ Item {
                 width: Style.space(18)
                 height: width
                 radius: Math.max(2, Style.cornerRadius - 1)
-                color: Qt.rgba(Color.notifications.text.r, Color.notifications.text.g,
-                               Color.notifications.text.b, shutHit.containsMouse ? 0.22 : 0.12)
+                color: Qt.rgba(Commons.Color.notifications.text.r, Commons.Color.notifications.text.g,
+                               Commons.Color.notifications.text.b, shutHit.containsMouse ? 0.22 : 0.12)
                 opacity: card.hovered ? 1 : 0
                 visible: opacity > 0.01
                 Behavior on opacity { NumberAnimation { duration: card.fade } }
@@ -584,7 +585,7 @@ Item {
                 Text {
                   anchors.centerIn: parent
                   text: "\u2715"
-                  color: Color.notifications.text
+                  color: Commons.Color.notifications.text
                   opacity: shutHit.containsMouse ? 1.0 : 0.75
                   font.family: Style.font.family
                   font.pixelSize: Style.font.caption
@@ -651,8 +652,8 @@ Item {
             visible: !bodyBox.overflow
             textFormat: Text.RichText
             text: Markup.colourLinks(String(card.row.bodyRich || card.row.body || ""),
-                                     String(Color.notifications.countdown))
-            color: Color.notifications.text
+                                      String(Commons.Color.notifications.countdown))
+            color: Commons.Color.notifications.text
             lineHeight: bodyBox.parent.bodyLeading
             lineHeightMode: Text.ProportionalHeight
             font.family: Style.font.family
@@ -672,7 +673,7 @@ Item {
             width: parent.width
             visible: bodyBox.overflow
             text: String(card.row.bodyLine || card.row.body || "")
-            color: Color.notifications.text
+            color: Commons.Color.notifications.text
             lineHeight: bodyBox.parent.bodyLeading
             lineHeightMode: Text.ProportionalHeight
             font.family: Style.font.family
@@ -772,8 +773,8 @@ Item {
               id: replyInput
               anchors.fill: parent
               anchors.topMargin: Style.space(3)
-              foreground: Color.notifications.text
-              accent: Color.notifications.border
+              foreground: Commons.Color.notifications.text
+              accent: Commons.Color.notifications.border
               font.family: Style.font.family
               font.pixelSize: Style.font.caption
               verticalPadding: 2
@@ -790,8 +791,8 @@ Item {
                 visible: replyInput.text.length > 0
                 text: "Send"
                 bordered: false
-                foreground: Color.notifications.text
-                accent: Color.notifications.border
+                foreground: Commons.Color.notifications.text
+                accent: Commons.Color.notifications.border
                 fontFamily: Style.font.family
                 fontSize: Style.font.caption
                 verticalPadding: 1
@@ -859,7 +860,7 @@ Item {
       anchors { left: parent.left; bottom: parent.bottom
                 leftMargin: Style.space(7); bottomMargin: 1 }
       height: 1
-      color: Color.notifications.text
+      color: Commons.Color.notifications.text
       opacity: 0.12
       width: Math.max(0, (body.width - Style.space(14))
                          * (card.remaining / Math.max(1, card.row.duration)))

@@ -3,6 +3,7 @@ import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 Panel {
@@ -15,7 +16,7 @@ Panel {
   property var host: null
 
   readonly property var service: host && host.service ? host.service : null
-  readonly property color foreground: Color.popups.text
+  readonly property color foreground: Commons.Color.popups.text
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
 
   // The panel renders a filtered copy of the notifications service's
@@ -393,7 +394,7 @@ Panel {
                 id: clearText
                 text: "Clear all"
                 visible: root.displayModel.count > 0
-                color: clearHover.hovered ? Style.hoverStateColor(root.foreground, Color.accent) : Color.muted
+                color: clearHover.hovered ? Style.hoverStateColor(root.foreground, Commons.Color.accent) : Commons.Color.muted
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.caption
 
@@ -420,7 +421,7 @@ Panel {
             Text {
               anchors.centerIn: parent
               text: "No notifications"
-              color: Color.muted
+              color: Commons.Color.muted
               font.family: root.fontFamily
               font.pixelSize: Style.font.body
             }
@@ -452,7 +453,7 @@ Panel {
       Rectangle {
         anchors.fill: parent
         radius: Style.cornerRadius
-        color: rowHover.hovered ? Style.hoverFillFor(row.rowForeground, Color.accent) : "transparent"
+        color: rowHover.hovered ? Style.hoverFillFor(row.rowForeground, Commons.Color.accent) : "transparent"
       }
 
       MouseArea {
@@ -505,7 +506,7 @@ Panel {
           id: summaryText
           width: parent.width
           text: row.model.summary
-          color: row.model.urgency === 2 ? Color.urgent : row.rowForeground
+          color: row.model.urgency === 2 ? Commons.Color.urgent : row.rowForeground
           font.family: root.fontFamily
           font.pixelSize: Style.font.body
           font.bold: true
@@ -531,7 +532,7 @@ Panel {
           width: parent.width
           text: (row.model.app ? row.model.app : "Notification")
             + (root.relativeTime(row.model.timestamp) ? "  ·  " + root.relativeTime(row.model.timestamp) : "")
-          color: Color.muted
+          color: Commons.Color.muted
           font.family: root.fontFamily
           font.pixelSize: Style.font.caption
           elide: Text.ElideRight
@@ -550,7 +551,7 @@ Panel {
         Rectangle {
           anchors.fill: parent
           radius: Style.cornerRadius
-          color: dismissHover.hovered ? Style.hoverFillFor(row.rowForeground, Color.accent) : "transparent"
+          color: dismissHover.hovered ? Style.hoverFillFor(row.rowForeground, Commons.Color.accent) : "transparent"
         }
 
         Text {
