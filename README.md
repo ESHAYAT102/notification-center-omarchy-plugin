@@ -7,7 +7,7 @@ the icon to a bell-slash while notifications are silenced.
 ## Install
 
 ```sh
-omarchy plugin add https://gitlab.local/eshayat/notification-center-omarchy-plugin --enable
+omarchy plugin add https://gitlab.eshayat.com/eshayat/notification-center-omarchy-plugin --enable
 ```
 
 ## Usage
