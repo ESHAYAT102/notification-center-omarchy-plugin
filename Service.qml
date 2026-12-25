@@ -404,6 +404,7 @@ Item {
   property bool centerOpen: false
   property var forgottenKeys: ({})
   property bool historyCleared: false
+  property real latestArrival: 0
   ListModel { id: centerRows }
 
   function centerIndexFor(key) {
@@ -456,6 +457,21 @@ Item {
     Store.write(storeProc, storeBin, "clear", null)
     heldRows = []
     heldRevision += 1
+  }
+
+  // The center's side of forgetting the history: only rows still on screen, or
+  // waiting to be, stay listed.
+  function forgetOffScreen() {
+    for (var i = centerRows.count - 1; i >= 0; i--) {
+      var row = centerRows.get(i)
+      var key = row.key
+      if (rowIndexFor(key) >= 0 || held.some(function(r) { return r.key === key })) continue
+      // Restored rows may still have a live file, which forget-all leaves.
+      if (row.restored) Store.write(storeProc, storeBin, "drop", null, [key])
+      forgottenKeys[key] = true
+      release(key)
+      centerRows.remove(i)
+    }
   }
 
   Timer {
@@ -820,11 +836,6 @@ Item {
     return -1
   }
 
-  // Replayed history rows (Store.restored sets restored=true; live arrivals
-  // default it to false). The panel uses this to absorb replays without
-  // leaving them in the popup model, where the toast layer would repaint them.
-  function isRestoredRow(row) { return !!row.restored }
-
   // ------------------------------------------------------------- arrival
   function handleNotification(notification) {
     if (String(notification.summary || "").trim().toLowerCase() === "instagram"
@@ -863,6 +874,7 @@ Item {
     }
 
     remember(row)
+    latestArrival = Date.now()
 
     var previous = refs[key]
     refs[key] = notification
@@ -1243,7 +1255,7 @@ Item {
     Hyprland.dispatch("hl.dsp.focus({window = " + target + "})")
   }
 
-  function activate(key) {
+  function activate(key, focusAppFallback) {
     var ref = refs[key]
     var handled = false
     if (ref && ref.actions) {
@@ -1273,6 +1285,13 @@ Item {
         else if (String(row.source || "").indexOf(".") > 0)
           Qt.openUrlExternally("https://" + String(row.source) + "/")
         else if (String(row.link || "")) Qt.openUrlExternally(String(row.link))
+        else if (focusAppFallback && row.app) {
+          var shellPath = Quickshell.env("OMARCHY_PATH")
+          Util.execArgv([
+            shellPath ? shellPath + "/bin/omarchy-hyprland-focus-app" : "omarchy-hyprland-focus-app",
+            String(row.app)
+          ])
+        }
       }
     }
     closeToast(key, "activated")
@@ -1806,6 +1825,7 @@ Item {
     // Forgets what was recorded. What is on screen stays where it is.
     function clear(): string {
       Store.write(storeProc, storeBin, "forget-all", null)
+      service.forgetOffScreen()
       service.heldRows = []
       service.heldRevision += 1
       return "ok"
@@ -1843,10 +1863,9 @@ Item {
         var rows = Store.parseList(text)          // newest first out of the store
         for (var i = rows.length - 1; i >= 0; i--) {
           var row = Store.restored(rows[i])
-          // A fresh key, or replaying something still on screen would land on
-          // the row that is already there and replace it.
-          if (!row) continue
-          if (service.rowIndexFor(row.key) >= 0) row.key = service.nextKey()
+          // Already on screen: a second copy would also be listed twice in the
+          // center.
+          if (!row || service.rowIndexFor(row.key) >= 0) continue
           service.showRow(row)
         }
       }
@@ -1854,21 +1873,6 @@ Item {
   }
 
   function replayHistory() { if (!replayProc.running) replayProc.running = true }
-
-  // Direct entry point for the center panel. The panel prefers this over the
-  // shared `notifications showHistory` IPC, which every notifications handler
-  // answers - including disabled stock remnants that would repaint an
-  // "empty history" placeholder toast of their own.
-  function showRecentHistory() { service.replayHistory() }
-
-  // Direct entry point for the center panel's clear-all. Same reason: the
-  // shared `notifications clear` IPC is shadowed by the stock handler, so a
-  // wipe issued that way never reaches this store.
-  function clearHistory() {
-    Store.write(storeProc, storeBin, "forget-all", null)
-    service.heldRows = []
-    service.heldRevision += 1
-  }
 
   // ------------------------------------------------------------- surface
   //
