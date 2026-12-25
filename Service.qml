@@ -459,6 +459,21 @@ Item {
     heldRevision += 1
   }
 
+  // The center's side of forgetting the history: only rows still on screen, or
+  // waiting to be, stay listed.
+  function forgetOffScreen() {
+    for (var i = centerRows.count - 1; i >= 0; i--) {
+      var row = centerRows.get(i)
+      var key = row.key
+      if (rowIndexFor(key) >= 0 || held.some(function(r) { return r.key === key })) continue
+      // Restored rows may still have a live file, which forget-all leaves.
+      if (row.restored) Store.write(storeProc, storeBin, "drop", null, [key])
+      forgottenKeys[key] = true
+      release(key)
+      centerRows.remove(i)
+    }
+  }
+
   Timer {
     interval: 60000
     repeat: true
@@ -1810,6 +1825,7 @@ Item {
     // Forgets what was recorded. What is on screen stays where it is.
     function clear(): string {
       Store.write(storeProc, storeBin, "forget-all", null)
+      service.forgetOffScreen()
       service.heldRows = []
       service.heldRevision += 1
       return "ok"
@@ -1847,10 +1863,9 @@ Item {
         var rows = Store.parseList(text)          // newest first out of the store
         for (var i = rows.length - 1; i >= 0; i--) {
           var row = Store.restored(rows[i])
-          // A fresh key, or replaying something still on screen would land on
-          // the row that is already there and replace it.
-          if (!row) continue
-          if (service.rowIndexFor(row.key) >= 0) row.key = service.nextKey()
+          // Already on screen: a second copy would also be listed twice in the
+          // center.
+          if (!row || service.rowIndexFor(row.key) >= 0) continue
           service.showRow(row)
         }
       }
