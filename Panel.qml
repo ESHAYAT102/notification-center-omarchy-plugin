@@ -22,6 +22,8 @@ Panel {
   readonly property var displayModel: service ? service.centerModel : null
   readonly property int displayCount: displayModel ? displayModel.count : 0
   property real seenThreshold: 0
+  // Rows are built on arrival, so their relative times need a clock to follow.
+  property double now: Date.now()
   readonly property bool unseen: displayCount > 0 && service.latestArrival > seenThreshold
 
   function open() {
@@ -57,7 +59,7 @@ Panel {
   function relativeTime(ts) {
     var n = Number(ts || 0)
     if (!n) return ""
-    var diff = Math.max(0, Date.now() - n)
+    var diff = Math.max(0, root.now - n)
     var min = Math.floor(diff / 60000)
     if (min < 1) return "just now"
     if (min < 60) return min + "m ago"
@@ -88,7 +90,17 @@ Panel {
       .replace(/^\s*(?:https?:\/\/|www\.)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:\/\S*)?\s+/i, "")
   }
 
-  onOpenedChanged: root.markSeen()
+  onOpenedChanged: {
+    root.now = Date.now()
+    root.markSeen()
+  }
+
+  Timer {
+    interval: 20000
+    running: root.opened
+    repeat: true
+    onTriggered: root.now = Date.now()
+  }
 
   IpcHandler {
     target: root.ipcTarget
